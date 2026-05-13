@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BankrollPro — Smart Betting Manager</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f4;
+    --bg-tertiary: #f0efe8;
+    --text-primary: #1a1a18;
+    --text-secondary: #6b6b67;
+    --text-tertiary: #9a9a96;
+    --border: rgba(0,0,0,0.1);
+    --border-md: rgba(0,0,0,0.18);
+    --accent: #3266ad;
+    --accent-light: #e8f0fb;
+    --accent-text: #1a56b0;
+    --win: #1d9e75;
+    --win-bg: #e1f5ee;
+    --win-text: #0f6e56;
+    --loss: #d85a30;
+    --loss-bg: #faece7;
+    --loss-text: #993c1d;
+    --warn: #ba7517;
+    --warn-bg: #faeeda;
+    --warn-text: #633806;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1c1c1a;
+      --bg-secondary: #252522;
+      --bg-tertiary: #161614;
+      --text-primary: #f0efea;
+      --text-secondary: #9a9a96;
+      --text-tertiary: #6b6b67;
+      --border: rgba(255,255,255,0.1);
+      --border-md: rgba(255,255,255,0.18);
+      --accent-light: #1a2d47;
+      --accent-text: #7aabef;
+      --win-bg: #0d2e1e;
+      --win-text: #5dcaa5;
+      --loss-bg: #2e1208;
+      --loss-text: #f0997b;
+      --warn-bg: #2e1e04;
+      --warn-text: #fac775;
+    }
+  }
+
+  [data-theme="dark"] {
+    --bg-primary: #1c1c1a;
+    --bg-secondary: #252522;
+    --bg-tertiary: #161614;
+    --text-primary: #f0efea;
+    --text-secondary: #9a9a96;
+    --text-tertiary: #6b6b67;
+    --border: rgba(255,255,255,0.1);
+    --border-md: rgba(255,255,255,0.18);
+    --accent-light: #1a2d47;
+    --accent-text: #7aabef;
+    --win-bg: #0d2e1e;
+    --win-text: #5dcaa5;
+    --loss-bg: #2e1208;
+    --loss-text: #f0997b;
+    --warn-bg: #2e1e04;
+    --warn-text: #fac775;
+  }
+
+  [data-theme="light"] {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f4;
+    --bg-tertiary: #f0efe8;
+    --text-primary: #1a1a18;
+    --text-secondary: #6b6b67;
+    --text-tertiary: #9a9a96;
+    --border: rgba(0,0,0,0.1);
+    --border-md: rgba(0,0,0,0.18);
+    --accent-light: #e8f0fb;
+    --accent-text: #1a56b0;
+    --win-bg: #e1f5ee;
+    --win-text: #0f6e56;
+    --loss-bg: #faece7;
+    --loss-text: #993c1d;
+    --warn-bg: #faeeda;
+    --warn-text: #633806;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .app { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 230px;
+    background: var(--bg-primary);
+    border-right: 0.5px solid var(--border);
+    padding: 1.25rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex-shrink: 0;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    overflow-y: auto;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0.25rem 0.5rem 1.25rem;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 0.5rem;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 18px; flex-shrink: 0;
+  }
+  .logo-name { font-size: 15px; font-weight: 600; }
+  .logo-sub { font-size: 11px; color: var(--text-secondary); }
+
+  .nav-section {
+    font-size: 10px; color: var(--text-tertiary);
+    padding: 1rem 0.75rem 0.3rem;
+    text-transform: uppercase; letter-spacing: 0.07em; font-weight: 500;
+  }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: var(--radius-md);
+    cursor: pointer; font-size: 13px; color: var(--text-secondary);
+    border: none; background: none; width: 100%; text-align: left;
+    transition: background 0.12s, color 0.12s; font-family: inherit;
+  }
+  .nav-item:hover { background: var(--bg-secondary); color: var(--text-primary); }
+  .nav-item.active { background: var(--accent-light); color: var(--accent-text); font-weight: 500; }
+  .nav-item i { font-size: 18px; width: 22px; text-align: center; flex-shrink: 0; }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; margin-left: 230px; min-height: 100vh; }
+
+  .topbar {
+    background: var(--bg-primary);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 1.5rem;
+    height: 58px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0; position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-title { font-size: 15px; font-weight: 600; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-md);
+    background: transparent; cursor: pointer;
+    font-size: 13px; color: var(--text-primary);
+    font-family: inherit; transition: background 0.12s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-secondary); }
+  .btn i { font-size: 15px; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: #285a9e; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-icon { padding: 7px; }
+
+  .content { flex: 1; overflow-y: auto; padding: 1.5rem; }
+
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* METRICS */
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+
+  .metric-card {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.1rem;
+  }
+  .metric-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; display: flex; align-items: center; gap: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .metric-value { font-size: 24px; font-weight: 600; }
+  .metric-sub { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+  .up { color: var(--win); }
+  .down { color: var(--loss); }
+
+  /* CARDS */
+  .card {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.1rem; }
+  .card-title { font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .card-title i { font-size: 17px; color: var(--text-secondary); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); transition: transform 0.2s; }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .two-col { grid-template-columns: 1fr; }
+    .three-col { grid-template-columns: 1fr 1fr; }
+    .topbar { padding: 0 1rem; }
+    .content { padding: 1rem; }
+    .hamburger { display: flex !important; }
+    .overlay { display: block !important; }
+  }
+
+  .hamburger {
+    display: none; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border: 0.5px solid var(--border);
+    border-radius: var(--radius-md); background: transparent;
+    cursor: pointer; font-size: 20px; color: var(--text-primary);
+  }
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4); z-index: 99;
+  }
+
+  /* BADGES */
+  .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .badge-win { background: var(--win-bg); color: var(--win-text); }
+  .badge-loss { background: var(--loss-bg); color: var(--loss-text); }
+  .badge-pending { background: var(--warn-bg); color: var(--warn-text); }
+
+  /* SPORT TAG */
+  .sport-tag { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; background: var(--bg-secondary); color: var(--text-secondary); border: 0.5px solid var(--border); }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--text-secondary); font-weight: 400; padding: 8px 12px; border-bottom: 0.5px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+  td { padding: 10px 12px; border-bottom: 0.5px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--bg-secondary); }
+
+  /* FORM */
+  .input-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .input-row label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500; }
+  .input-row input, .input-row select, .input-row textarea {
+    width: 100%; padding: 9px 11px;
+    border-radius: var(--radius-md); border: 0.5px solid var(--border-md);
+    background: var(--bg-secondary); color: var(--text-primary);
+    font-size: 13px; font-family: inherit; transition: border 0.12s;
+  }
+  .input-row input:focus, .input-row select:focus { outline: none; border-color: var(--accent); }
+
+  /* RESULT BOX */
+  .result-box {
+    background: var(--bg-secondary); border-radius: var(--radius-md);
+    padding: 1rem; display: flex; flex-direction: column; gap: 10px;
+  }
+  .result-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .result-label { color: var(--text-secondary); }
+  .result-value { font-weight: 600; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 2px; background: var(--bg-secondary); border-radius: var(--radius-md); padding: 3px; }
+  .tab { flex: 1; padding: 6px 10px; border-radius: 6px; border: none; background: transparent; cursor: pointer; font-size: 12px; color: var(--text-secondary); font-family: inherit; transition: background 0.12s; white-space: nowrap; }
+  .tab.active { background: var(--bg-primary); color: var(--text-primary); font-weight: 500; box-shadow: 0 0 0 0.5px var(--border); }
+
+  /* PROGRESS */
+  .progress-bar { width: 100%; height: 6px; background: var(--bg-secondary); border-radius: 99px; overflow: hidden; margin: 6px 0; border: 0.5px solid var(--border); }
+  .progress-fill { height: 100%; border-radius: 99px; transition: width 0.4s; }
+
+  /* ALERTS */
+  .alert-card { border-radius: var(--radius-md); padding: 10px 14px; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+  .alert-warn { background: var(--warn-bg); color: var(--warn-text); }
+  .alert-info { background: var(--accent-light); color: var(--accent-text); }
+  .alert-danger { background: var(--loss-bg); color: var(--loss-text); }
+  .alert-success { background: var(--win-bg); color: var(--win-text); }
+  .alert-card i { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* TOGGLE */
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 0.5px solid var(--border); font-size: 13px; }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle { position: relative; width: 40px; height: 22px; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider { position: absolute; cursor: pointer; inset: 0; background: var(--border-md); border-radius: 22px; transition: 0.2s; }
+  .toggle-slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.2s; }
+  .toggle input:checked + .toggle-slider { background: var(--accent); }
+  .toggle input:checked + .toggle-slider:before { transform: translateX(18px); }
+
+  /* AVATAR */
+  .avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; flex-shrink: 0; }
+
+  /* STAT HIGHLIGHT */
+  .stat-highlight { text-align: center; background: var(--bg-secondary); border-radius: var(--radius-md); padding: 1rem; }
+  .stat-highlight .sh-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-highlight .sh-value { font-size: 20px; font-weight: 600; }
+  .stat-highlight .sh-sub { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+
+  /* NOTIFICATION BADGE */
+  .notif-dot { width: 8px; height: 8px; background: #d85a30; border-radius: 50%; position: absolute; top: 6px; right: 6px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 99px; }
+
+  /* RTL */
+  [dir="rtl"] .sidebar { left: auto; right: 0; border-right: none; border-left: 0.5px solid var(--border); }
+  [dir="rtl"] .main { margin-left: 0; margin-right: 230px; }
+  [dir="rtl"] .nav-item { text-align: right; }
+  [dir="rtl"] th { text-align: right; }
+  [dir="rtl"] .result-row { flex-direction: row-reverse; }
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="app" id="app">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="logo-icon"><i class="ti ti-chart-arrows-vertical"></i></div>
+      <div>
+        <div class="logo-name">BankrollPro</div>
+        <div class="logo-sub">Smart Betting Manager</div>
+      </div>
+    </div>
+
+    <span class="nav-section" data-i18n="nav_main">Main</span>
+    <button class="nav-item active" onclick="showPage('dashboard',this)">
+      <i class="ti ti-layout-dashboard"></i> <span data-i18n="nav_dashboard">Dashboard</span>
+    </button>
+    <button class="nav-item" onclick="showPage('calculator',this)">
+      <i class="ti ti-calculator"></i> <span data-i18n="nav_calculator">Bet Calculator</span>
+    </button>
+    <button class="nav-item" onclick="showPage('history',this)">
+      <i class="ti ti-history"></i> <span data-i18n="nav_history">Bet History</span>
+    </button>
+    <button class="nav-item" onclick="showPage('stats',this)">
+      <i class="ti ti-chart-line"></i> <span data-i18n="nav_stats">Analytics</span>
+    </button>
+
+    <span class="nav-section" data-i18n="nav_system">System</span>
+    <button class="nav-item" onclick="showPage('bankroll',this)">
+      <i class="ti ti-shield-check"></i> <span data-i18n="nav_bankroll">Bankroll System</span>
+    </button>
+    <button class="nav-item" onclick="showPage('addbets',this)">
+      <i class="ti ti-plus-circle"></i> <span data-i18n="nav_addbet">Add New Bet</span>
+    </button>
+    <button class="nav-item" onclick="showPage('profile',this)">
+      <i class="ti ti-user-circle"></i> <span data-i18n="nav_profile">Profile</span>
+    </button>
+    <button class="nav-item" onclick="showPage('settings',this)">
+      <i class="ti ti-settings"></i> <span data-i18n="nav_settings">Settings</span>
+    </button>
+
+    <div style="margin-top:auto;padding-top:1rem;border-top:0.5px solid var(--border);margin-top:1.5rem">
+      <div style="font-size:11px;color:var(--text-tertiary);padding:0 0.5rem">v1.0.0 &bull; BankrollPro</div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+          <i class="ti ti-menu-2"></i>
+        </button>
+        <span class="topbar-title" id="pageTitle">Dashboard</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-sm" onclick="showPage('addbets', document.querySelectorAll('.nav-item')[5])">
+          <i class="ti ti-plus"></i> <span data-i18n="btn_addbet">Add Bet</span>
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="exportData()">
+          <i class="ti ti-download"></i> <span data-i18n="btn_export">Export</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- ═══════════ DASHBOARD ═══════════ -->
+      <div class="page active" id="page-dashboard">
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label"><i class="ti ti-wallet" style="font-size:13px"></i> <span data-i18n="m_balance">Current Balance</span></div>
+            <div class="metric-value" id="d-balance">$4,830</div>
+            <div class="metric-sub up" id="d-balance-sub">↑ +$380 this month</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label"><i class="ti ti-trending-up" style="font-size:13px"></i> <span data-i18n="m_profit">Total Profit</span></div>
+            <div class="metric-value up" id="d-profit">+$1,230</div>
+            <div class="metric-sub" data-i18n="m_since">Since Jan 2025</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label"><i class="ti ti-target" style="font-size:13px"></i> <span data-i18n="m_winrate">Win Rate</span></div>
+            <div class="metric-value" id="d-winrate">61.4%</div>
+            <div class="metric-sub" id="d-winrate-sub">89 of 145 bets</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label"><i class="ti ti-chart-bar" style="font-size:13px"></i> ROI</div>
+            <div class="metric-value up" id="d-roi">+8.7%</div>
+            <div class="metric-sub" data-i18n="m_roi_sub">Return on investment</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><i class="ti ti-chart-line"></i> <span data-i18n="chart_profit">Profit Curve</span></span>
+              <div class="tabs">
+                <button class="tab active" onclick="switchProfitTab(this,'week')">Week</button>
+                <button class="tab" onclick="switchProfitTab(this,'month')">Month</button>
+                <button class="tab" onclick="switchProfitTab(this,'all')">All</button>
+              </div>
+            </div>
+            <div style="position:relative;height:200px">
+              <canvas id="profitChart" role="img" aria-label="Profit curve chart">Profit curve over time.</canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><i class="ti ti-chart-donut"></i> <span data-i18n="chart_results">Bet Results</span></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:1.5rem">
+              <div style="position:relative;height:160px;width:160px;flex-shrink:0">
+                <canvas id="donutChart" role="img" aria-label="Win/loss donut chart">Win 61%, Loss 31%, Pending 8%.</canvas>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;flex:1">
+                <div style="display:flex;align-items:center;gap:8px;justify-content:space-between">
+                  <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:#1d9e75;display:inline-block"></span><span style="color:var(--text-secondary)">Won</span></span>
+                  <strong>89</strong>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;justify-content:space-between">
+                  <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:#d85a30;display:inline-block"></span><span style="color:var(--text-secondary)">Lost</span></span>
+                  <strong>45</strong>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;justify-content:space-between">
+                  <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:#ba7517;display:inline-block"></span><span style="color:var(--text-secondary)">Pending</span></span>
+                  <strong>11</strong>
+                </div>
+                <div style="margin-top:4px;padding-top:10px;border-top:0.5px solid var(--border)">
+                  <span style="font-size:11px;color:var(--text-secondary)">Total Bets: </span><strong>145</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-clock"></i> <span data-i18n="recent_bets">Recent Bets</span></span>
+            <button class="btn btn-sm" onclick="showPage('history', document.querySelectorAll('.nav-item')[2])">View all →</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Event</th><th>Sport</th><th>Stake</th><th>Odds</th><th>Return</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Real Madrid vs Barça</td><td><span class="sport-tag">⚽ Football</span></td><td>$100</td><td>2.40</td><td class="up">$140</td><td><span class="badge badge-win">Won</span></td></tr>
+                <tr><td>Lakers vs Celtics</td><td><span class="sport-tag">🏀 Basketball</span></td><td>$75</td><td>1.85</td><td>—</td><td><span class="badge badge-pending">Pending</span></td></tr>
+                <tr><td>Djokovic vs Alcaraz</td><td><span class="sport-tag">🎾 Tennis</span></td><td>$50</td><td>1.60</td><td class="down">-$50</td><td><span class="badge badge-loss">Lost</span></td></tr>
+                <tr><td>Man City vs Arsenal</td><td><span class="sport-tag">⚽ Football</span></td><td>$120</td><td>3.10</td><td class="up">$252</td><td><span class="badge badge-win">Won</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ CALCULATOR ═══════════ -->
+      <div class="page" id="page-calculator">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-calculator"></i> Single Bet</span></div>
+            <div class="input-row"><label>Stake ($)</label><input type="number" id="calcStake" value="100" min="0" step="5" oninput="calcBet()"></div>
+            <div class="input-row"><label>Decimal Odds</label><input type="number" id="calcOdds" value="2.50" min="1.01" step="0.05" oninput="calcBet()"></div>
+            <div class="input-row"><label>Bet Type</label>
+              <select id="calcType" onchange="calcBet()">
+                <option value="win">Win</option>
+                <option value="place">Place (1/4 odds)</option>
+                <option value="ew">Each Way</option>
+              </select>
+            </div>
+            <div class="result-box">
+              <div class="result-row"><span class="result-label">Potential Return</span><span class="result-value" id="r-return">$250.00</span></div>
+              <div class="result-row"><span class="result-label">Potential Profit</span><span class="result-value up" id="r-profit">+$150.00</span></div>
+              <div class="result-row"><span class="result-label">Max Loss</span><span class="result-value down" id="r-loss">-$100.00</span></div>
+              <div style="border-top:0.5px solid var(--border);padding-top:10px;margin-top:2px"></div>
+              <div class="result-row"><span class="result-label">Kelly Stake (2%)</span><span class="result-value" id="r-rec">$96.60</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-list-numbers"></i> Parlay / Combo</span></div>
+            <div id="parlay-legs">
+              <div class="input-row"><label>Leg 1 Odds</label><input type="number" class="parlay-odd" value="1.80" min="1.01" step="0.05" oninput="calcParlay()"></div>
+              <div class="input-row"><label>Leg 2 Odds</label><input type="number" class="parlay-odd" value="2.10" min="1.01" step="0.05" oninput="calcParlay()"></div>
+              <div class="input-row"><label>Leg 3 Odds</label><input type="number" class="parlay-odd" value="1.65" min="1.01" step="0.05" oninput="calcParlay()"></div>
+            </div>
+            <button class="btn btn-sm" onclick="addParlayLeg()" style="margin-bottom:14px"><i class="ti ti-plus"></i> Add Leg</button>
+            <div class="input-row"><label>Total Stake ($)</label><input type="number" id="parlayStake" value="50" min="0" step="5" oninput="calcParlay()"></div>
+            <div class="result-box">
+              <div class="result-row"><span class="result-label">Combined Odds</span><span class="result-value" id="p-odds">6.24</span></div>
+              <div class="result-row"><span class="result-label">Total Return</span><span class="result-value" id="p-return">$311.85</span></div>
+              <div class="result-row"><span class="result-label">Total Profit</span><span class="result-value up" id="p-profit">+$261.85</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-arrows-exchange"></i> Kelly Criterion — Optimal Stake Sizing</span></div>
+          <div class="three-col">
+            <div class="input-row"><label>Bankroll ($)</label><input type="number" id="kellyBankroll" value="4830" oninput="calcKelly()"></div>
+            <div class="input-row"><label>Decimal Odds</label><input type="number" id="kellyOdds" value="2.40" step="0.05" oninput="calcKelly()"></div>
+            <div class="input-row"><label>Win Probability (%)</label><input type="number" id="kellyProb" value="52" min="1" max="99" oninput="calcKelly()"></div>
+          </div>
+          <div class="three-col" style="margin-top:8px">
+            <div class="stat-highlight">
+              <div class="sh-label">Full Kelly</div>
+              <div class="sh-value" id="k-full">$193</div>
+              <div class="sh-sub">Max aggressive</div>
+            </div>
+            <div class="stat-highlight" style="background:var(--accent-light);border:0.5px solid rgba(50,102,173,0.2)">
+              <div class="sh-label" style="color:var(--accent-text)">Half Kelly ★</div>
+              <div class="sh-value up" id="k-half">$96</div>
+              <div class="sh-sub" style="color:var(--accent-text)">Recommended</div>
+            </div>
+            <div class="stat-highlight">
+              <div class="sh-label">Quarter Kelly</div>
+              <div class="sh-value" id="k-qtr">$48</div>
+              <div class="sh-sub">Ultra conservative</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ BET HISTORY ═══════════ -->
+      <div class="page" id="page-history">
+        <div class="card" style="margin-bottom:1rem;padding:0.75rem 1rem">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <input type="text" id="histSearch" placeholder="Search bets..." style="flex:1;min-width:160px;padding:8px 11px;border-radius:var(--radius-md);border:0.5px solid var(--border-md);background:var(--bg-secondary);color:var(--text-primary);font-size:13px;font-family:inherit" oninput="filterHistory()">
+            <select id="histSport" style="padding:8px 11px;border-radius:var(--radius-md);border:0.5px solid var(--border-md);background:var(--bg-secondary);color:var(--text-primary);font-size:13px;font-family:inherit" onchange="filterHistory()">
+              <option value="">All Sports</option>
+              <option value="Football">Football</option>
+              <option value="Basketball">Basketball</option>
+              <option value="Tennis">Tennis</option>
+              <option value="Boxing">Boxing</option>
+            </select>
+            <select id="histStatus" style="padding:8px 11px;border-radius:var(--radius-md);border:0.5px solid var(--border-md);background:var(--bg-secondary);color:var(--text-primary);font-size:13px;font-family:inherit" onchange="filterHistory()">
+              <option value="">All Results</option>
+              <option value="Won">Won</option>
+              <option value="Lost">Lost</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Date</th><th>Event</th><th>Sport</th><th>Stake</th><th>Odds</th><th>P&L</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ ADD BET ═══════════ -->
+      <div class="page" id="page-addbets">
+        <div class="card" style="max-width:600px">
+          <div class="card-header"><span class="card-title"><i class="ti ti-plus-circle"></i> Add New Bet</span></div>
+          <div class="two-col">
+            <div class="input-row"><label>Event / Match</label><input type="text" id="ab-event" placeholder="e.g. Real Madrid vs PSG"></div>
+            <div class="input-row"><label>Sport</label>
+              <select id="ab-sport">
+                <option>Football</option><option>Basketball</option><option>Tennis</option><option>Boxing</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="input-row"><label>Stake ($)</label><input type="number" id="ab-stake" value="100" min="0"></div>
+            <div class="input-row"><label>Decimal Odds</label><input type="number" id="ab-odds" value="2.00" step="0.05"></div>
+          </div>
+          <div class="two-col">
+            <div class="input-row"><label>Date</label><input type="date" id="ab-date"></div>
+            <div class="input-row"><label>Status</label>
+              <select id="ab-status">
+                <option value="Pending">Pending</option>
+                <option value="Won">Won</option>
+                <option value="Lost">Lost</option>
+              </select>
+            </div>
+          </div>
+          <div class="input-row"><label>Notes (optional)</label><textarea id="ab-notes" rows="2" style="resize:vertical" placeholder="Any notes about this bet..."></textarea></div>
+          <div style="display:flex;gap:10px;margin-top:4px">
+            <button class="btn btn-primary" onclick="saveBet()"><i class="ti ti-check"></i> Save Bet</button>
+            <button class="btn" onclick="clearBetForm()"><i class="ti ti-x"></i> Clear</button>
+          </div>
+          <div id="ab-msg" style="margin-top:10px;font-size:13px;display:none"></div>
+        </div>
+      </div>
+
+      <!-- ═══════════ STATS ═══════════ -->
+      <div class="page" id="page-stats">
+        <div class="metrics-grid">
+          <div class="metric-card"><div class="metric-label">Total Bets</div><div class="metric-value">145</div></div>
+          <div class="metric-card"><div class="metric-label">Best Month ROI</div><div class="metric-value up">+14.2%</div></div>
+          <div class="metric-card"><div class="metric-label">Avg Odds</div><div class="metric-value">2.18</div></div>
+          <div class="metric-card"><div class="metric-label">Avg Stake</div><div class="metric-value">$88</div></div>
+          <div class="metric-card"><div class="metric-label">Longest Win Streak</div><div class="metric-value">7</div></div>
+          <div class="metric-card"><div class="metric-label">Longest Loss Streak</div><div class="metric-value down">4</div></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-chart-bar"></i> Monthly P&amp;L</span></div>
+            <div style="position:relative;height:220px"><canvas id="monthlyChart" role="img" aria-label="Monthly P&L">Monthly P&L Jan to May.</canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-ball-football"></i> Win Rate by Sport</span></div>
+            <div style="position:relative;height:220px"><canvas id="sportChart" role="img" aria-label="Win rate by sport">Sport win rates.</canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-trending-up"></i> ROI Trend</span>
+            <div style="font-size:24px;font-weight:600;color:var(--win)">+8.7%</div>
+          </div>
+          <div style="position:relative;height:160px"><canvas id="roiChart" role="img" aria-label="ROI trend">ROI trend over months.</canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-clock"></i> Performance by Time of Day</span></div>
+          <div style="position:relative;height:160px"><canvas id="timeChart" role="img" aria-label="Bets by time of day">Bets placed by hour.</canvas></div>
+        </div>
+      </div>
+
+      <!-- ═══════════ BANKROLL SYSTEM ═══════════ -->
+      <div class="page" id="page-bankroll">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-shield-check"></i> Bankroll Health</span></div>
+
+            <div style="margin-bottom:16px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px">
+                <span style="color:var(--text-secondary)">Current vs Starting ($3,600)</span><strong class="up">+34.2%</strong>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:72%;background:#1d9e75"></div></div>
+              <div style="font-size:11px;color:var(--text-secondary);margin-top:3px">$4,830 of target $6,000</div>
+            </div>
+
+            <div style="margin-bottom:16px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px">
+                <span style="color:var(--text-secondary)">Daily Risk Used (5% max = $241)</span><strong style="color:var(--warn)">38%</strong>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:38%;background:#ba7517"></div></div>
+              <div style="font-size:11px;color:var(--text-secondary);margin-top:3px">$92 used today</div>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px">
+                <span style="color:var(--text-secondary)">Drawdown (max 20%)</span><strong class="up">Safe — 4.1%</strong>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:20%;background:#1d9e75"></div></div>
+              <div style="font-size:11px;color:var(--text-secondary);margin-top:3px">Max drawdown: -$198 (4.1%)</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-bell"></i> Smart Alerts</span></div>
+            <div class="alert-card alert-success"><i class="ti ti-trending-up"></i><div><strong>Winning streak ×4</strong><br>Stay disciplined — avoid increasing stakes.</div></div>
+            <div class="alert-card alert-warn"><i class="ti ti-alert-triangle"></i><div><strong>High odds detected</strong><br>Last 3 bets averaged odds above 3.0. Be cautious.</div></div>
+            <div class="alert-card alert-info"><i class="ti ti-info-circle"></i><div><strong>Daily limit</strong><br>You have $149 remaining in today's risk budget.</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-adjustments"></i> Stake Sizing Guide</span></div>
+          <div class="three-col">
+            <div class="stat-highlight">
+              <div class="sh-label">Conservative 1%</div>
+              <div class="sh-value">$48</div>
+              <div class="sh-sub">Low-confidence bets</div>
+            </div>
+            <div class="stat-highlight" style="background:var(--accent-light);border:0.5px solid rgba(50,102,173,0.2)">
+              <div class="sh-label" style="color:var(--accent-text)">Standard 2% ★</div>
+              <div class="sh-value" style="color:var(--accent)">$97</div>
+              <div class="sh-sub" style="color:var(--accent-text)">Recommended</div>
+            </div>
+            <div class="stat-highlight">
+              <div class="sh-label">Aggressive 3%</div>
+              <div class="sh-value">$145</div>
+              <div class="sh-sub">High-confidence only</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-chart-line"></i> Bankroll History</span></div>
+          <div style="position:relative;height:180px"><canvas id="bankrollChart" role="img" aria-label="Bankroll history">Bankroll growth over time.</canvas></div>
+        </div>
+      </div>
+
+      <!-- ═══════════ PROFILE ═══════════ -->
+      <div class="page" id="page-profile">
+        <div class="card" style="max-width:540px">
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:0.5px solid var(--border)">
+            <div class="avatar" style="background:var(--accent-light);color:var(--accent-text);width:56px;height:56px;font-size:18px">AK</div>
+            <div style="flex:1">
+              <div style="font-size:16px;font-weight:600">Ahmed Khalil</div>
+              <div style="font-size:13px;color:var(--text-secondary)">Member since Jan 2025</div>
+            </div>
+            <button class="btn btn-sm"><i class="ti ti-edit"></i> Edit</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0;font-size:13px">
+            <div class="toggle-row" style="border-bottom:0.5px solid var(--border)"><span style="color:var(--text-secondary)">Email</span><span>ahmed@example.com</span></div>
+            <div class="toggle-row"><span style="color:var(--text-secondary)">Starting Bankroll</span><span>$3,600</span></div>
+            <div class="toggle-row"><span style="color:var(--text-secondary)">Preferred Currency</span><span>USD ($)</span></div>
+            <div class="toggle-row"><span style="color:var(--text-secondary)">Preferred Sports</span><span>Football, Tennis</span></div>
+            <div class="toggle-row"><span style="color:var(--text-secondary)">Language</span><span id="current-lang-label">English</span></div>
+            <div class="toggle-row"><span style="color:var(--text-secondary)">2FA Security</span><span class="up">Enabled</span></div>
+            <div class="toggle-row"><span style="color:var(--text-secondary)">Total Bets Logged</span><strong>145</strong></div>
+          </div>
+        </div>
+
+        <div class="card" style="max-width:540px">
+          <div class="card-header"><span class="card-title"><i class="ti ti-trophy"></i> Achievements</span></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div style="background:var(--win-bg);border-radius:var(--radius-md);padding:10px 14px;font-size:12px;color:var(--win-text);display:flex;align-items:center;gap:6px"><i class="ti ti-star"></i> First Win</div>
+            <div style="background:var(--accent-light);border-radius:var(--radius-md);padding:10px 14px;font-size:12px;color:var(--accent-text);display:flex;align-items:center;gap:6px"><i class="ti ti-flame"></i> Win Streak ×5</div>
+            <div style="background:var(--warn-bg);border-radius:var(--radius-md);padding:10px 14px;font-size:12px;color:var(--warn-text);display:flex;align-items:center;gap:6px"><i class="ti ti-chart-line"></i> ROI +8%</div>
+            <div style="background:var(--bg-secondary);border-radius:var(--radius-md);padding:10px 14px;font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:6px"><i class="ti ti-lock"></i> 100 Bets</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ SETTINGS ═══════════ -->
+      <div class="page" id="page-settings">
+        <div class="two-col">
+          <div>
+            <div class="card">
+              <div class="card-header"><span class="card-title"><i class="ti ti-palette"></i> Appearance</span></div>
+              <div style="margin-bottom:16px">
+                <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.04em">Theme</div>
+                <div class="tabs">
+                  <button class="tab" onclick="setTheme('light',this)">Light</button>
+                  <button class="tab active" onclick="setTheme('dark',this)">Dark</button>
+                  <button class="tab" onclick="setTheme('auto',this)">Auto</button>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.04em">Language</div>
+                <div class="tabs">
+                  <button class="tab active" onclick="setLang('en',this)">EN</button>
+                  <button class="tab" onclick="setLang('ar',this)">AR</button>
+                  <button class="tab" onclick="setLang('fr',this)">FR</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><span class="card-title"><i class="ti ti-shield"></i> Security</span></div>
+              <div style="display:flex;flex-direction:column">
+                <div class="toggle-row"><span>Two-factor authentication</span><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+                <div class="toggle-row"><span>Biometric login</span><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+                <div class="toggle-row"><span>Auto-logout (30 min)</span><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header"><span class="card-title"><i class="ti ti-bell"></i> Notifications</span></div>
+              <div style="display:flex;flex-direction:column">
+                <div class="toggle-row"><span>Daily bet reminders</span><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+                <div class="toggle-row"><span>Loss streak alerts</span><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+                <div class="toggle-row"><span>Bankroll limit warnings</span><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+                <div class="toggle-row"><span>Weekly performance report</span><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+                <div class="toggle-row"><span>Winning streak alerts</span><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><span class="card-title"><i class="ti ti-database-export"></i> Data Export</span></div>
+              <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px">Download all your betting data as a file.</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn" onclick="exportCSV()"><i class="ti ti-file-spreadsheet"></i> Export CSV</button>
+                <button class="btn" onclick="exportJSON()"><i class="ti ti-file-code"></i> Export JSON</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="max-width:540px">
+          <div class="card-header"><span class="card-title"><i class="ti ti-adjustments"></i> Bankroll Settings</span></div>
+          <div class="input-row"><label>Starting Bankroll ($)</label><input type="number" value="3600" id="s-bankroll" onchange="updateSettings()"></div>
+          <div class="input-row"><label>Max Daily Risk (%)</label><input type="number" value="5" id="s-daily-risk" min="1" max="20" onchange="updateSettings()"></div>
+          <div class="input-row"><label>Max Drawdown Alert (%)</label><input type="number" value="20" id="s-drawdown" min="5" max="50" onchange="updateSettings()"></div>
+          <div class="input-row"><label>Default Stake Strategy</label>
+            <select id="s-strategy">
+              <option>Fixed Stake (2%)</option>
+              <option>Kelly Criterion</option>
+              <option>Fixed Amount</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="updateSettings()"><i class="ti ti-check"></i> Save Settings</button>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ─── DATA ───
+const BETS = [
+  { date:'2025-05-10', event:'Real Madrid vs Barça', sport:'Football', stake:100, odds:2.40, status:'Won' },
+  { date:'2025-05-09', event:'Djokovic vs Alcaraz', sport:'Tennis', stake:50, odds:1.60, status:'Lost' },
+  { date:'2025-05-09', event:'Man City vs Arsenal', sport:'Football', stake:120, odds:3.10, status:'Won' },
+  { date:'2025-05-08', event:'PSG vs Marseille', sport:'Football', stake:80, odds:2.00, status:'Lost' },
+  { date:'2025-05-07', event:'Lakers vs Celtics', sport:'Basketball', stake:75, odds:1.85, status:'Pending' },
+  { date:'2025-05-07', event:'Federer vs Medvedev', sport:'Tennis', stake:60, odds:1.90, status:'Won' },
+  { date:'2025-05-06', event:'Tyson vs Joshua', sport:'Boxing', stake:90, odds:2.75, status:'Won' },
+  { date:'2025-05-05', event:'Bayern vs Dortmund', sport:'Football', stake:110, odds:1.70, status:'Lost' },
+];
+
+let bets = JSON.parse(localStorage.getItem('bankroll_bets') || JSON.stringify(BETS));
+let settings = JSON.parse(localStorage.getItem('bankroll_settings') || '{"bankroll":3600,"startingBankroll":3600}');
+
+// ─── I18N ───
+const LANGS = {
+  en: {
+    nav_main:'Main', nav_dashboard:'Dashboard', nav_calculator:'Bet Calculator',
+    nav_history:'Bet History', nav_stats:'Analytics', nav_system:'System',
+    nav_bankroll:'Bankroll System', nav_addbet:'Add New Bet', nav_profile:'Profile', nav_settings:'Settings',
+    m_balance:'Current Balance', m_profit:'Total Profit', m_winrate:'Win Rate',
+    m_since:'Since Jan 2025', m_roi_sub:'Return on investment',
+    chart_profit:'Profit Curve', chart_results:'Bet Results',
+    recent_bets:'Recent Bets', btn_addbet:'Add Bet', btn_export:'Export',
+  },
+  ar: {
+    nav_main:'القائمة', nav_dashboard:'لوحة التحكم', nav_calculator:'حاسبة الرهانات',
+    nav_history:'سجل الرهانات', nav_stats:'الإحصائيات', nav_system:'النظام',
+    nav_bankroll:'إدارة رأس المال', nav_addbet:'إضافة رهان', nav_profile:'الملف الشخصي', nav_settings:'الإعدادات',
+    m_balance:'الرصيد الحالي', m_profit:'إجمالي الأرباح', m_winrate:'نسبة الفوز',
+    m_since:'منذ يناير 2025', m_roi_sub:'العائد على الاستثمار',
+    chart_profit:'منحنى الأرباح', chart_results:'نتائج الرهانات',
+    recent_bets:'آخر الرهانات', btn_addbet:'إضافة رهان', btn_export:'تصدير',
+  },
+  fr: {
+    nav_main:'Principal', nav_dashboard:'Tableau de bord', nav_calculator:'Calculateur',
+    nav_history:'Historique', nav_stats:'Statistiques', nav_system:'Système',
+    nav_bankroll:'Gestion Bankroll', nav_addbet:'Ajouter Pari', nav_profile:'Profil', nav_settings:'Paramètres',
+    m_balance:'Solde actuel', m_profit:'Profit total', m_winrate:'Taux de réussite',
+    m_since:'Depuis jan 2025', m_roi_sub:'Retour sur investissement',
+    chart_profit:'Courbe de profit', chart_results:'Résultats',
+    recent_bets:'Paris récents', btn_addbet:'Ajouter', btn_export:'Exporter',
+  }
+};
+
+let currentLang = 'en';
+
+function applyLang(lang) {
+  currentLang = lang;
+  const t = LANGS[lang] || LANGS.en;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key]) el.textContent = t[key];
+  });
+  const isRTL = lang === 'ar';
+  document.documentElement.dir = isRTL ? 'rtl' : 'ltr';
+  document.documentElement.lang = lang;
+  const lbl = document.getElementById('current-lang-label');
+  if (lbl) lbl.textContent = lang === 'ar' ? 'العربية' : lang === 'fr' ? 'Français' : 'English';
+}
+
+function setLang(lang, btn) {
+  if (btn) {
+    btn.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  applyLang(lang);
+}
+
+// ─── THEME ───
+function setTheme(theme, btn) {
+  if (btn) {
+    btn.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  if (theme === 'auto') {
+    document.documentElement.removeAttribute('data-theme');
+  } else {
+    document.documentElement.setAttribute('data-theme', theme);
+  }
+  localStorage.setItem('bankroll_theme', theme);
+  setTimeout(reinitCharts, 100);
+}
+
+// ─── NAVIGATION ───
+const PAGE_TITLES = {
+  dashboard:'Dashboard', calculator:'Bet Calculator', history:'Bet History',
+  stats:'Analytics', bankroll:'Bankroll System', addbets:'Add New Bet',
+  profile:'Profile', settings:'Settings'
+};
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  document.getElementById('pageTitle').textContent = PAGE_TITLES[id] || id;
+  closeSidebar();
+  if (id === 'history') renderHistory();
+  if (id === 'stats') setTimeout(initStatsCharts, 80);
+  if (id === 'bankroll') setTimeout(initBankrollChart, 80);
+  if (id === 'addbets') {
+    const d = document.getElementById('ab-date');
+    if (d && !d.value) d.value = new Date().toISOString().split('T')[0];
+  }
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').style.display =
+    document.getElementById('sidebar').classList.contains('open') ? 'block' : 'none';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').style.display = 'none';
+}
+
+// ─── HISTORY ───
+function renderHistory(filter) {
+  const search = (document.getElementById('histSearch')?.value || '').toLowerCase();
+  const sport = document.getElementById('histSport')?.value || '';
+  const status = document.getElementById('histStatus')?.value || '';
+  const tbody = document.getElementById('history-tbody');
+  if (!tbody) return;
+  const filtered = bets.filter(b => {
+    if (search && !b.event.toLowerCase().includes(search)) return false;
+    if (sport && b.sport !== sport) return false;
+    if (status && b.status !== status) return false;
+    return true;
+  });
+  tbody.innerHTML = filtered.map((b, i) => {
+    const pnl = b.status === 'Won' ? b.stake * (b.odds - 1) :
+                b.status === 'Lost' ? -b.stake : null;
+    const pnlStr = pnl === null ? '—' :
+      `<span class="${pnl >= 0 ? 'up' : 'down'}">${pnl >= 0 ? '+' : ''}$${Math.abs(pnl).toFixed(0)}</span>`;
+    const badge = b.status === 'Won' ? 'badge-win' : b.status === 'Lost' ? 'badge-loss' : 'badge-pending';
+    return `<tr>
+      <td style="color:var(--text-secondary);font-size:12px">${b.date.slice(5)}</td>
+      <td>${b.event}</td>
+      <td><span class="sport-tag">${b.sport}</span></td>
+      <td>$${b.stake}</td>
+      <td>${b.odds.toFixed(2)}</td>
+      <td>${pnlStr}</td>
+      <td><span class="badge ${badge}">${b.status}</span></td>
+      <td><button class="btn btn-icon btn-sm" onclick="deleteBet(${i})" title="Delete"><i class="ti ti-trash" style="font-size:14px;color:var(--loss)"></i></button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text-secondary);padding:2rem">No bets found.</td></tr>';
+}
+
+function filterHistory() { renderHistory(); }
+
+function deleteBet(i) {
+  if (confirm('Delete this bet?')) {
+    bets.splice(i, 1);
+    localStorage.setItem('bankroll_bets', JSON.stringify(bets));
+    renderHistory();
+  }
+}
+
+// ─── ADD BET ───
+function saveBet() {
+  const ev = document.getElementById('ab-event').value.trim();
+  const sp = document.getElementById('ab-sport').value;
+  const st = parseFloat(document.getElementById('ab-stake').value);
+  const od = parseFloat(document.getElementById('ab-odds').value);
+  const dt = document.getElementById('ab-date').value;
+  const status = document.getElementById('ab-status').value;
+  const msg = document.getElementById('ab-msg');
+  if (!ev || !st || !od || !dt) {
+    msg.textContent = '⚠ Please fill in all required fields.';
+    msg.style.cssText = 'display:block;color:var(--loss)';
+    return;
+  }
+  bets.unshift({ date:dt, event:ev, sport:sp, stake:st, odds:od, status });
+  localStorage.setItem('bankroll_bets', JSON.stringify(bets));
+  msg.textContent = '✓ Bet saved successfully!';
+  msg.style.cssText = 'display:block;color:var(--win)';
+  clearBetForm();
+  setTimeout(() => msg.style.display = 'none', 3000);
+}
+
+function clearBetForm() {
+  ['ab-event','ab-notes'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('ab-stake').value = 100;
+  document.getElementById('ab-odds').value = 2.00;
+  document.getElementById('ab-status').value = 'Pending';
+}
+
+// ─── CALCULATORS ───
+function calcBet() {
+  const s = parseFloat(document.getElementById('calcStake')?.value) || 0;
+  const o = parseFloat(document.getElementById('calcOdds')?.value) || 0;
+  const type = document.getElementById('calcType')?.value;
+  let ret = s * o, profit = s * (o - 1);
+  if (type === 'place') { ret = s * ((o - 1) / 4 + 1); profit = ret - s; }
+  else if (type === 'ew') { const winR = s/2 * o; const placeR = s/2 * ((o-1)/4+1); ret = winR + placeR; profit = ret - s; }
+  document.getElementById('r-return').textContent = '$' + ret.toFixed(2);
+  document.getElementById('r-profit').textContent = (profit >= 0 ? '+' : '') + '$' + profit.toFixed(2);
+  document.getElementById('r-loss').textContent = '-$' + s.toFixed(2);
+  const bankroll = parseFloat(document.getElementById('kellyBankroll')?.value) || 4830;
+  document.getElementById('r-rec').textContent = '$' + (bankroll * 0.02).toFixed(2);
+}
+
+function calcParlay() {
+  const odds = Array.from(document.querySelectorAll('.parlay-odd')).map(i => parseFloat(i.value) || 1);
+  const combined = odds.reduce((a, b) => a * b, 1);
+  const stake = parseFloat(document.getElementById('parlayStake')?.value) || 0;
+  const ret = stake * combined;
+  document.getElementById('p-odds').textContent = combined.toFixed(2);
+  document.getElementById('p-return').textContent = '$' + ret.toFixed(2);
+  document.getElementById('p-profit').textContent = '+$' + (ret - stake).toFixed(2);
+}
+
+function calcKelly() {
+  const b = parseFloat(document.getElementById('kellyBankroll')?.value) || 0;
+  const o = parseFloat(document.getElementById('kellyOdds')?.value) || 0;
+  const p = (parseFloat(document.getElementById('kellyProb')?.value) || 0) / 100;
+  const q = 1 - p;
+  const kelly = Math.max(0, (p * (o - 1) - q) / (o - 1));
+  const full = Math.round(b * kelly);
+  document.getElementById('k-full').textContent = '$' + full;
+  document.getElementById('k-half').textContent = '$' + Math.round(full / 2);
+  document.getElementById('k-qtr').textContent = '$' + Math.round(full / 4);
+}
+
+function addParlayLeg() {
+  const n = document.querySelectorAll('.parlay-odd').length + 1;
+  const d = document.createElement('div');
+  d.className = 'input-row';
+  d.innerHTML = `<label>Leg ${n} Odds</label><input type="number" class="parlay-odd" value="1.90" min="1.01" step="0.05" oninput="calcParlay()">`;
+  document.getElementById('parlay-legs').appendChild(d);
+  calcParlay();
+}
+
+function switchProfitTab(btn, period) {
+  btn.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const datasets = {
+    week: [0, 140, 90, 342, 292, 446, 380],
+    month: [0, 80, 210, 180, 420, 510, 380, 600, 550, 720, 810, 900, 860, 1000, 950, 1100, 980, 1230],
+    all: [0, 120, 280, 160, 540, 730, 620, 900, 1050, 1230]
+  };
+  const labels = {
+    week: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    month: Array.from({length:18}, (_,i) => `Apr ${i+1}`),
+    all: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct']
+  };
+  if (window.profitChartInst) {
+    window.profitChartInst.data.labels = labels[period];
+    window.profitChartInst.data.datasets[0].data = datasets[period];
+    window.profitChartInst.update();
+  }
+}
+
+// ─── CHARTS ───
+let chartsReady = false;
+
+function getChartDefaults() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+    (!document.documentElement.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  return {
+    gridColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)',
+    textColor: isDark ? '#9a9a96' : '#6b6b67',
+  };
+}
+
+function initMainCharts() {
+  const d = getChartDefaults();
+  window.profitChartInst = new Chart(document.getElementById('profitChart'), {
+    type: 'line',
+    data: {
+      labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+      datasets: [{
+        label: 'Profit', data: [0,140,90,342,292,446,380],
+        borderColor: '#3266ad', backgroundColor: 'rgba(50,102,173,0.08)',
+        fill: true, tension: 0.4, pointRadius: 3, pointBackgroundColor: '#3266ad'
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: d.textColor, font: { size: 11 } } },
+        y: { grid: { color: d.gridColor }, ticks: { color: d.textColor, font: { size: 11 }, callback: v => '$' + v } }
+      }
+    }
+  });
+  new Chart(document.getElementById('donutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Won','Lost','Pending'],
+      datasets: [{ data: [89,45,11], backgroundColor: ['#1d9e75','#d85a30','#ba7517'], borderWidth: 0 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '68%',
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+let statsChartsReady = false;
+
+function initStatsCharts() {
+  if (statsChartsReady) return;
+  statsChartsReady = true;
+  const d = getChartDefaults();
+  new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Jan','Feb','Mar','Apr','May'],
+      datasets: [{
+        label: 'P&L', data: [280,-120,540,190,380],
+        backgroundColor: ctx => ctx.raw >= 0 ? '#1d9e75' : '#d85a30'
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: d.textColor } },
+        y: { grid: { color: d.gridColor }, ticks: { color: d.textColor, callback: v => '$' + v } }
+      }
+    }
+  });
+  new Chart(document.getElementById('sportChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Football','Basketball','Tennis','Boxing'],
+      datasets: [{ label: 'Win %', data: [65,58,55,72], backgroundColor: '#3266ad' }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { max: 100, grid: { color: d.gridColor }, ticks: { color: d.textColor, callback: v => v + '%' } },
+        y: { grid: { display: false }, ticks: { color: d.textColor } }
+      }
+    }
+  });
+  new Chart(document.getElementById('roiChart'), {
+    type: 'line',
+    data: {
+      labels: ['Jan','Feb','Mar','Apr','May'],
+      datasets: [{
+        label: 'ROI', data: [0,4.2,2.8,6.9,8.7],
+        borderColor: '#1d9e75', backgroundColor: 'rgba(29,158,117,0.07)',
+        fill: true, tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: d.textColor } },
+        y: { grid: { color: d.gridColor }, ticks: { color: d.textColor, callback: v => v + '%' } }
+      }
+    }
+  });
+  new Chart(document.getElementById('timeChart'), {
+    type: 'bar',
+    data: {
+      labels: ['6am','9am','12pm','3pm','6pm','9pm'],
+      datasets: [{ label: 'Bets', data: [3,8,22,31,27,19], backgroundColor: '#3266ad' }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: d.textColor } },
+        y: { grid: { color: d.gridColor }, ticks: { color: d.textColor } }
+      }
+    }
+  });
+}
+
+function initBankrollChart() {
+  if (document.getElementById('bankrollChart').dataset.init) return;
+  document.getElementById('bankrollChart').dataset.init = '1';
+  const d = getChartDefaults();
+  new Chart(document.getElementById('bankrollChart'), {
+    type: 'line',
+    data: {
+      labels: ['Jan','Feb','Mar','Apr','May'],
+      datasets: [{
+        label: 'Bankroll', data: [3600,3850,3730,4200,4830],
+        borderColor: '#3266ad', backgroundColor: 'rgba(50,102,173,0.06)',
+        fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#3266ad'
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: d.textColor } },
+        y: { grid: { color: d.gridColor }, ticks: { color: d.textColor, callback: v => '$' + v } }
+      }
+    }
+  });
+}
+
+function reinitCharts() {
+  Chart.instances && Object.values(Chart.instances).forEach(c => c.destroy && c.destroy());
+  chartsReady = false; statsChartsReady = false;
+  setTimeout(initMainCharts, 100);
+}
+
+// ─── EXPORT ───
+function exportCSV() {
+  const rows = [['Date','Event','Sport','Stake','Odds','P&L','Status']];
+  bets.forEach(b => {
+    const pnl = b.status === 'Won' ? (b.stake * (b.odds - 1)).toFixed(2) :
+                b.status === 'Lost' ? (-b.stake).toFixed(2) : '0';
+    rows.push([b.date, b.event, b.sport, b.stake, b.odds, pnl, b.status]);
+  });
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'bankrollpro_bets.csv';
+  a.click();
+}
+
+function exportJSON() {
+  const a = document.createElement('a');
+  a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(bets, null, 2));
+  a.download = 'bankrollpro_data.json';
+  a.click();
+}
+
+function exportData() { exportCSV(); }
+
+function updateSettings() {
+  settings.startingBankroll = parseFloat(document.getElementById('s-bankroll')?.value) || 3600;
+  localStorage.setItem('bankroll_settings', JSON.stringify(settings));
+}
+
+// ─── INIT ───
+(function init() {
+  const saved = localStorage.getItem('bankroll_theme') || 'dark';
+  if (saved !== 'auto') document.documentElement.setAttribute('data-theme', saved);
+  const d = document.getElementById('ab-date');
+  if (d) d.value = new Date().toISOString().split('T')[0];
+  calcBet(); calcParlay(); calcKelly();
+  setTimeout(initMainCharts, 150);
+})();
+</script>
+</body>
+</html>
